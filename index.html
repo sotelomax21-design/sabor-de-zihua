@@ -31,9 +31,14 @@ a{color:inherit}
 
 /* ---------- hero ---------- */
 .hero{position:relative;height:84svh;min-height:540px;max-height:900px;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff;isolation:isolate;background:#3b2a22}
-.hero .poster,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:translate3d(0,calc(var(--py,0)*.3px),0) scale(1.06)}
-.hero video{opacity:0;transition:opacity .8s var(--ease)}
-.hero video.on{opacity:1}
+/* fondo: fotos propias que se funden con un zoom lento (Ken Burns) */
+.slides{position:absolute;inset:0;z-index:-3;overflow:hidden;transform:translate3d(0,calc(var(--py,0)*.3px),0);background:url(img/chilaquiles.jpg) center/cover}
+.slides img{position:absolute;inset:-2%;width:104%;height:104%;max-width:none;object-fit:cover;opacity:0;will-change:opacity,transform;animation:kb 30s linear infinite}
+.slides img:nth-child(2){animation-delay:6s}.slides img:nth-child(3){animation-delay:12s}.slides img:nth-child(4){animation-delay:18s}.slides img:nth-child(5){animation-delay:24s}
+.slides img:first-child{animation-name:kb0}
+@keyframes kb{0%{opacity:0;transform:scale(1.14) translate3d(1.5%,1%,0)}6%{opacity:1}20%{opacity:1}26%{opacity:0;transform:scale(1.02) translate3d(-1%,-.5%,0)}100%{opacity:0;transform:scale(1.02)}}
+@keyframes kb0{0%{opacity:1;transform:scale(1.14) translate3d(1.5%,1%,0)}20%{opacity:1}26%{opacity:0;transform:scale(1.02) translate3d(-1%,-.5%,0)}94%{opacity:0;transform:scale(1.14) translate3d(1.5%,1%,0)}100%{opacity:1;transform:scale(1.14) translate3d(1.5%,1%,0)}}
+body.scrolled .slides img{animation-play-state:paused}
 .hero::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(30,10,10,.35) 0%,rgba(30,10,10,.05) 35%,rgba(30,10,10,.1) 60%,rgba(232,23,79,.55) 100%)}
 .sunbig{position:absolute;z-index:-1;top:-110px;left:-110px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle at 62% 62%,var(--sun2) 0 44%,var(--sun) 45% 70%,transparent 71%);opacity:.95}
 .paper{background:#fff;padding:28px 30px 22px;border-radius:46% 54% 50% 50%/14% 16% 18% 16%;box-shadow:0 30px 60px -20px rgba(60,20,10,.6);margin-top:-4vh;opacity:0;transform:translateY(24px) scale(.94)}
@@ -175,8 +180,13 @@ body.deep #fab{opacity:1;transform:none;pointer-events:auto}
 <button id="langBtn" class="lang" aria-label="Cambiar idioma / Change language">EN</button>
 
 <header class="hero">
-  <img class="poster" src="media/cafe.jpg" alt="">
-  <video data-portrait="media/cafe.mp4" poster="media/cafe.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="slides" aria-hidden="true">
+    <img src="img/chilaquiles.jpg" alt="" fetchpriority="high">
+    <img src="img/aporreadillo.jpg" alt="" decoding="async">
+    <img src="img/enchiladas-suizas.jpg" alt="" decoding="async">
+    <img src="img/cocotte.jpg" alt="" decoding="async">
+    <img src="img/croissant.jpg" alt="" decoding="async">
+  </div>
   <div class="sunbig" aria-hidden="true"></div>
   <div class="paper">
     <h1><img src="img/logo.svg" alt="El Sabor de Zihua · Restaurante"></h1>

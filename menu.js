@@ -268,18 +268,52 @@
     if (cta) { e.preventDefault(); const el = $('#tabs:not([hidden])') || $('#featured'); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 12, behavior: reduce ? 'auto' : 'smooth' }); }
   });
 
-  // video del portada: vertical en celular, horizontal en pantalla ancha
+  // video de portada: vertical en celular, horizontal en pantalla ancha.
+  // Bucle sin salto: un segundo video idéntico entra con fundido antes del final.
   const hv = $('.hero video');
   if (hv) {
     if (saveData) hv.remove();
     else {
+      const XF = 1.1; // segundos de fundido
+      hv.loop = false;
+      const hv2 = hv.cloneNode();
+      hv2.removeAttribute('autoplay');
+      hv.after(hv2);
+      let cur = hv, nxt = hv2, fading = false, visible = true;
+      const want = () => matchMedia('(orientation: portrait)').matches ? hv.dataset.portrait || hv.dataset.landscape : hv.dataset.landscape || hv.dataset.portrait;
       const pick = () => {
-        const want = matchMedia('(orientation: portrait)').matches ? hv.dataset.portrait || hv.dataset.landscape : hv.dataset.landscape || hv.dataset.portrait;
-        if (want && !hv.src.endsWith(want)) { hv.src = want; hv.play().catch(() => {}); }
+        const w = want();
+        if (!w || cur.src.endsWith(w)) return;
+        [cur, nxt].forEach(v => { v.src = w; v.load(); });
+        if (visible) cur.play().catch(() => {});
       };
+      const swap = () => {
+        if (fading) return;
+        fading = true;
+        cur.after(nxt);                // el que entra queda encima
+        nxt.currentTime = 0;
+        nxt.play().then(() => {
+          nxt.classList.add('on');
+          setTimeout(() => {
+            cur.classList.remove('on'); cur.pause();
+            [cur, nxt] = [nxt, cur];
+            fading = false;
+          }, XF * 1000);
+        }).catch(() => { fading = false; cur.currentTime = 0; cur.play().catch(() => {}); });
+      };
+      [hv, hv2].forEach(v => {
+        v.muted = true;
+        v.addEventListener('timeupdate', () => { if (v === cur && v.duration && v.currentTime > v.duration - XF - .15) swap(); });
+        v.addEventListener('ended', () => { if (v === cur) swap(); });
+      });
+      hv.addEventListener('playing', () => hv.classList.add('on'), { once: true });
       pick();
       matchMedia('(orientation: portrait)').addEventListener?.('change', pick);
-      hv.addEventListener('playing', () => hv.classList.add('on'), { once: true });
+      // pausar cuando la portada no se ve (ahorra batería y mantiene el scroll fluido)
+      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible) cur.play().catch(() => {}); else { cur.pause(); nxt.pause(); }
+      }).observe(hv.parentElement);
     }
   }
 
